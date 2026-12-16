@@ -26,7 +26,7 @@
             <div class="kontakt-info">E-mail: pajur001@hot.ee | Telefon: 51900383 (Soovitavalt SMS)</div>
             <div class="tegevus-nupud">
                 <a href="sms:+37251900383?body=Tere!%20Kirjutan%20Sinu%20m%C3%BC%C3%BCgikuulutuste%20asjus." class="nupp-link">💬 Saada SMS</a>
-                <a href="mailto:pajur001@hot.ee?subject=K%C3%BCsimus%20m%C3%BC%C3%BCgikuulutuste%20kohta" class="nupp-link">✉️ Saada e-mail</a>
+                <a href="mailto:pajur001@hot.ee" onclick="kopeeriEmail(this)" class="nupp-link">✉️ Saada e-mail (pajur001@hot.ee)</a>
             </div>
         </div>
 
@@ -149,7 +149,7 @@
                             <div class="kuupaev">Lisatud: ${ese.kuupaev || 'Hiljuti'}</div>
                             <div class="tegevus-nupud">
                                 <a href="sms:+37251900383?body=${smsTekst}" class="nupp-link">💬 Saada SMS</a>
-                                <a href="mailto:pajur001@hot.ee?subject=${mailTeema}" class="nupp-link">✉️ Saada e-mail</a>
+                                <a href="mailto:pajur001@hot.ee" onclick="kopeeriEmail(this)" class="nupp-link">✉️ Saada e-mail (pajur001@hot.ee)</a>
                             </div>
                         </div>
                     </div>
@@ -178,6 +178,12 @@
                 document.getElementById('kuulutuste-nimekiri').innerHTML =
                     '<div class="tyhi-teade">Kuulutuste laadimine ebaõnnestus.</div>';
             }
+        }
+        function kopeeriEmail(nupp) {
+            navigator.clipboard.writeText('pajur001@hot.ee');
+            const algneTekst = nupp.innerText;
+            nupp.innerText = '✅ Aadress kopeeritud!';
+            setTimeout(() => { nupp.innerText = algneTekst; }, 2500);
         }
         laeAndmed();
     </script>
