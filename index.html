@@ -3,94 +3,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Müügikuulutused</title>
+    <title>Ajahõlma Arhiiv — Müügikuulutused</title>
     <style>
+        :root {
+            --bg-color: #f4efe6;
+            --card-bg: #fdfbf7;
+            --text-main: #2c241d;
+            --text-muted: #6e5f51;
+            --accent: #8c6239;
+            --border: #dcd2c0;
+        }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f4f4f6;
-            color: #222;
+            font-family: "Georgia", "Times New Roman", serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
             margin: 0;
             padding: 20px;
+            line-height: 1.6;
         }
         .container {
-            max-width: 960px;
+            max-width: 1000px;
             margin: 0 auto;
         }
         header {
             text-align: center;
+            padding: 30px 20px;
+            border-bottom: 2px solid var(--border);
             margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 32px;
+            letter-spacing: 1px;
+            margin: 0 0 10px 0;
+            color: var(--text-main);
+        }
+        .sub-notice {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 14px;
+            color: var(--text-muted);
+            max-width: 650px;
+            margin: 0 auto 18px auto;
+        }
+        .kontakt-riba {
+            display: inline-block;
+            background: var(--card-bg);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 18px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-radius: 4px;
         }
         .kuulutus {
             display: flex;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            margin-bottom: 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(44, 36, 29, 0.06);
+            margin-bottom: 28px;
             overflow: hidden;
         }
         .pildid-vasak {
             width: 55%;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            padding: 12px;
-            background: #fafafa;
+            gap: 10px;
+            padding: 14px;
+            background: #ede6d8;
+            border-right: 1px solid var(--border);
         }
         .pildid-vasak img {
             width: 100%;
-            height: 240px;
+            height: 260px;
             object-fit: cover;
-            border-radius: 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
             cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .pildid-vasak img:hover {
+            transform: scale(1.02);
         }
         .kirjeldus-parem {
             width: 45%;
-            padding: 24px;
+            padding: 26px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: space-between;
         }
-        .kirjeldus-parem p {
+        .arhiivi-silt {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+        .kirjeldus-tekst {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             font-size: 16px;
-            line-height: 1.6;
+            color: var(--text-main);
             white-space: pre-line;
-            margin: 0 0 16px 0;
+            margin: 0 0 20px 0;
         }
         .kuupaev {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             font-size: 12px;
-            color: #888;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
         }
-        /* Mobiilivaade: pildid üleval, tekst all */
-        @media (max-width: 700px) {
+        .tyhi-teade {
+            text-align: center;
+            padding: 40px;
+            background: var(--card-bg);
+            border: 1px dashed var(--border);
+            color: var(--text-muted);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        @media (max-width: 750px) {
             .kuulutus { flex-direction: column; }
-            .pildid-vasak, .kirjeldus-parem { width: 100%; box-sizing: border-box; }
+            .pildid-vasak, .kirjeldus-parem { width: 100%; box-sizing: border-box; border-right: none; }
+            .pildid-vasak { border-bottom: 1px solid var(--border); }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Müügil olevad esemed</h1>
+            <h1>Ajahõlma Arhiiv</h1>
+            <p class="sub-notice">
+                Kõik müüdavad esemed kuuluvad isiklikult mulle. Tegemist on eraisiku müügiga – ma ei tegele vahenduse ega komisjonimüügiga.
+            </p>
+            <div class="kontakt-riba">KONTAKTID: kirjuta@sinumeil.ee / Tel: +372 5XXX XXXX</div>
         </header>
-        <div id="kuulutuste-nimekiri">Laen kuulutusi...</div>
+
+        <div id="kuulutuste-nimekiri">
+            <div class="tyhi-teade">Laen arhiivi...</div>
+        </div>
     </div>
 
     <script>
         async function laeKuulutused() {
             const konteiner = document.getElementById('kuulutuste-nimekiri');
             try {
-                // Lisame ajatempli (?t=...), et brauser laeks alati kõige värskema seisu
                 const vastus = await fetch('kuulutused.json?t=' + Date.now());
+                if (!vastus.ok) throw new Error('Faili ei leitud');
                 const andmed = await vastus.json();
 
                 if (!andmed || andmed.length === 0) {
-                    konteiner.innerHTML = '<p style="text-align:center;">Hetkel aktiivseid kuulutusi pole.</p>';
+                    konteiner.innerHTML = '<div class="tyhi-teade">Hetkel aktiivseid kuulutusi pole. Saada esimene ese Telegrami kaudu!</div>';
                     return;
                 }
 
                 konteiner.innerHTML = '';
-                // Näitame uusimaid kuulutusi kõige ees
-                andmed.slice().reverse().forEach(ese => {
+                andmed.slice().reverse().forEach((ese, index) => {
                     const kaart = document.createElement('div');
                     kaart.className = 'kuulutus';
                     kaart.innerHTML = `
@@ -99,17 +170,21 @@
                             <img src="pildid/${ese.pilt2}" alt="Pilt 2" onclick="window.open(this.src)">
                         </div>
                         <div class="kirjeldus-parem">
-                            <p>${ese.kirjeldus}</p>
-                            <span class="kuupaev">${ese.kuupaev || ''}</span>
+                            <div>
+                                <div class="arhiivi-silt">MÜÜGIS • ESE #${andmed.length - index}</div>
+                                <p class="kirjeldus-tekst">${ese.kirjeldus}</p>
+                            </div>
+                            <div class="kuupaev">Lisatud: ${ese.kuupaev || 'Hiljuti'}</div>
                         </div>
                     `;
                     konteiner.appendChild(kaart);
                 });
             } catch (viga) {
-                konteiner.innerHTML = '<p style="text-align:center;">Kuulutuste laadimine ebaõnnestus.</p>';
+                konteiner.innerHTML = '<div class="tyhi-teade">Kuulutuste laadimine ebaõnnestus. Kontrolli, et kuulutused.json fail on GitHubis olemas.</div>';
             }
         }
         laeKuulutused();
     </script>
 </body>
 </html>
+
