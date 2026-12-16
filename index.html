@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hetkel müügis</title>
+    <title>Minu kuulutused</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,6 +13,9 @@
         <header>
             <div class="dots">• • •</div>
             <h1>Minu kuulutused</h1>
+            <div class="jooksev-riba">
+                <span class="jooksev-tekst">• HETKEL MÜÜGIS •</span>
+            </div>
             <p class="sub-notice">
                 Kõik müüdavad esemed kuuluvad isiklikult mulle. Tegemist on eraisiku müügiga – ma ei tegele vahenduse ega komisjonimüügiga.
             </p>
@@ -20,7 +23,11 @@
 
         <div class="box">
             <div class="box-label">KONTAKTID</div>
-            <div class="kontakt-info">E-mail: pajur001@hot.ee, Telefon: 51900383 (Soovitavalt SMS, vastan esimesel võimalusel)</div>
+            <div class="kontakt-info">E-mail: pajur001@hot.ee | Telefon: 51900383 (Soovitavalt SMS)</div>
+            <div class="tegevus-nupud">
+                <a href="sms:+37251900383?body=Tere!%20Kirjutan%20Sinu%20m%C3%BC%C3%BCgikuulutuste%20asjus." class="nupp-link">💬 Saada SMS</a>
+                <a href="mailto:pajur001@hot.ee?subject=K%C3%BCsimus%20m%C3%BC%C3%BCgikuulutuste%20kohta" class="nupp-link">✉️ Saada e-mail</a>
+            </div>
         </div>
 
         <div class="box">
@@ -53,16 +60,11 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        function addRipple(x, y) {
-            ripples.push({ x, y, r: 2, alpha: 0.45 });
-        }
+        function addRipple(x, y) { ripples.push({ x, y, r: 2, alpha: 0.45 }); }
 
         let lastMove = 0;
         window.addEventListener('mousemove', (e) => {
-            if (Date.now() - lastMove > 45) {
-                addRipple(e.clientX, e.clientY);
-                lastMove = Date.now();
-            }
+            if (Date.now() - lastMove > 45) { addRipple(e.clientX, e.clientY); lastMove = Date.now(); }
         });
         window.addEventListener('touchmove', (e) => {
             if (e.touches[0]) addRipple(e.touches[0].clientX, e.touches[0].clientY);
@@ -121,6 +123,10 @@
             filtreeritud.forEach(ese => {
                 const katInfo = tuvastaKategooria(ese.kirjeldus);
                 const puhasKirjeldus = puhastaTekst(ese.kirjeldus);
+                const esimeneRida = puhasKirjeldus.split('\n')[0].substring(0, 60);
+                const smsTekst = encodeURIComponent(`Tere! Tunnen huvi kuulutuse vastu: ${esimeneRida}`);
+                const mailTeema = encodeURIComponent(`Huvi kuulutuse vastu: ${esimeneRida}`);
+
                 const pilt1Url = ese.pilt1.startsWith('http') ? ese.pilt1 : 'pildid/' + ese.pilt1;
                 const pilt2Url = ese.pilt2.startsWith('http') ? ese.pilt2 : 'pildid/' + ese.pilt2;
 
@@ -139,7 +145,13 @@
                             </div>
                             <p class="kirjeldus-tekst">${puhasKirjeldus}</p>
                         </div>
-                        <div class="kuupaev">Lisatud: ${ese.kuupaev || 'Hiljuti'}</div>
+                        <div>
+                            <div class="kuupaev">Lisatud: ${ese.kuupaev || 'Hiljuti'}</div>
+                            <div class="tegevus-nupud">
+                                <a href="sms:+37251900383?body=${smsTekst}" class="nupp-link">💬 Saada SMS</a>
+                                <a href="mailto:pajur001@hot.ee?subject=${mailTeema}" class="nupp-link">✉️ Saada e-mail</a>
+                            </div>
+                        </div>
                     </div>
                 `;
                 konteiner.appendChild(kaart);
