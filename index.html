@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minu kuulutused</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+  .pildid-vasak img { width: 100%; height: 230px; object-fit: contain; background: rgba(0,0,0,0.35); border-radius: 8px; cursor: zoom-in; }
+  .staatus-saadaval { color: #4ade80; font-weight: 600; }
+  .staatus-muudud { color: #f87171; font-weight: 700; background: rgba(248,113,113,0.15); padding: 2px 8px; border-radius: 4px; }
+  .kuulutus.muudud { opacity: 0.78; }
+  #pilt-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9999; justify-content: center; align-items: center; overflow: hidden; touch-action: none; }
+  #pilt-modal.avatud { display: flex; }
+  #modal-pilt { max-width: 92vw; max-height: 88vh; object-fit: contain; border-radius: 6px; cursor: grab; user-select: none; }
+  #modal-sulge { position: fixed; top: 18px; right: 24px; background: rgba(255,255,255,0.2); color: #fff; border: 0; font-size: 26px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; z-index: 10000; }
+  </style>
 </head>
 <body>
     <canvas id="ripple-canvas"></canvas>
@@ -47,6 +57,11 @@
             <div class="tyhi-teade">Laen kuulutusi...</div>
         </div>
     </div>
+
+        <div id="pilt-modal" onclick="sulgeModal(event)">
+  <button id="modal-sulge" onclick="sulgeModal(event)">×</button>
+  <img id="modal-pilt" src="" alt="Suurendatud pilt">
+</div>
 
     <script>
         const canvas = document.getElementById('ripple-canvas');
@@ -106,12 +121,11 @@
         function kuvaKuulutused() {
             const konteiner = document.getElementById('kuulutuste-nimekiri');
             const otsing = document.getElementById('otsing').value.toLowerCase();
-
             const filtreeritud = koikKuulutused.slice().reverse().filter(ese => {
+                if (!ese || !ese.kirjeldus) return false;
                 const katInfo = tuvastaKategooria(ese.kirjeldus);
                 const sobibKat = aktiivneKategooria === 'koik' || katInfo.kat === aktiivneKategooria;
-                const sobibOtsing = ese.kirjeldus.toLowerCase().includes(otsing);
-                return sobibKat && sobibOtsing;
+                return sobibKat && ese.kirjeldus.toLowerCase().includes(otsing);
             });
 
             if (filtreeritud.length === 0) {
@@ -125,23 +139,28 @@
                 const puhasKirjeldus = puhastaTekst(ese.kirjeldus);
                 const esimeneRida = puhasKirjeldus.split('\n')[0].substring(0, 60);
                 const smsTekst = encodeURIComponent(`Tere! Tunnen huvi kuulutuse vastu: ${esimeneRida}`);
-                const mailTeema = encodeURIComponent(`Huvi kuulutuse vastu: ${esimeneRida}`);
 
-                const pilt1Url = ese.pilt1.startsWith('http') ? ese.pilt1 : 'pildid/' + ese.pilt1;
-                const pilt2Url = ese.pilt2.startsWith('http') ? ese.pilt2 : 'pildid/' + ese.pilt2;
+                const onPilt1 = ese.pilt1 && ese.pilt1.trim() !== '';
+                const onPilt2 = ese.pilt2 && ese.pilt2.trim() !== '';
+                const pilt1Url = onPilt1 ? (ese.pilt1.startsWith('http') ? ese.pilt1 : 'pildid/' + ese.pilt1) : '';
+                const pilt2Url = onPilt2 ? (ese.pilt2.startsWith('http') ? ese.pilt2 : 'pildid/' + ese.pilt2) : '';
+
+                const onMuudud = ese.staatus && ese.staatus.toUpperCase().includes('MÜÜDUD');
+                const staatusTekst = ese.staatus ? ese.staatus : 'Saadaval';
+                const staatusKlass = onMuudud ? 'staatus-muudud' : 'staatus-saadaval';
 
                 const kaart = document.createElement('div');
-                kaart.className = 'kuulutus';
+                kaart.className = 'kuulutus' + (onMuudud ? ' muudud' : '');
                 kaart.innerHTML = `
                     <div class="pildid-vasak">
-                        <img src="${pilt1Url}" alt="Pilt 1" onclick="window.open(this.src)">
-                        <img src="${pilt2Url}" alt="Pilt 2" onclick="window.open(this.src)">
+                        ${onPilt1 ? `<img src="${pilt1Url}" alt="Pilt 1" onclick="avaModal('${pilt1Url}')">` : ''}
+                        ${onPilt2 ? `<img src="${pilt2Url}" alt="Pilt 2" onclick="avaModal('${pilt2Url}')">` : ''}
                     </div>
                     <div class="kirjeldus-parem">
                         <div>
                             <div class="ese-meta">
                                 <span>Kategooria: ${katInfo.nimi}</span>
-                                <span>Saadaval</span>
+                                <span class="${staatusKlass}">${staatusTekst}</span>
                             </div>
                             <p class="kirjeldus-tekst">${puhasKirjeldus}</p>
                         </div>
@@ -157,6 +176,21 @@
                 konteiner.appendChild(kaart);
             });
         }
+
+        const modal = document.getElementById('pilt-modal');
+        const modalPilt = document.getElementById('modal-pilt');
+        let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0, pDist = 0, pScale = 1;
+        function uuenda() { modalPilt.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`; }
+        function avaModal(url) { modalPilt.src = url; scale = 1; panX = 0; panY = 0; uuenda(); modal.classList.add('avatud'); }
+        function sulgeModal(e) { if (e.target === modal || e.target.id === 'modal-sulge') modal.classList.remove('avatud'); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('avatud'); });
+        modal.addEventListener('wheel', (e) => { e.preventDefault(); scale = Math.min(Math.max(1, scale + (e.deltaY < 0 ? 0.25 : -0.25)), 5); if (scale === 1) { panX = 0; panY = 0; } uuenda(); }, { passive: false });
+        modalPilt.addEventListener('mousedown', (e) => { if (scale > 1) { drag = true; sx = e.clientX - panX; sy = e.clientY - panY; } });
+        window.addEventListener('mousemove', (e) => { if (drag) { panX = e.clientX - sx; panY = e.clientY - sy; uuenda(); } });
+        window.addEventListener('mouseup', () => { drag = false; });
+        modal.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { pDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pScale = scale; } else if (e.touches.length === 1 && scale > 1) { drag = true; sx = e.touches[0].clientX - panX; sy = e.touches[0].clientY - panY; } }, { passive: false });
+        modal.addEventListener('touchmove', (e) => { if (e.touches.length === 2) { e.preventDefault(); const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); scale = Math.min(Math.max(1, pScale * (d / pDist)), 5); if (scale === 1) { panX = 0; panY = 0; } uuenda(); } else if (e.touches.length === 1 && drag) { e.preventDefault(); panX = e.touches[0].clientX - sx; panY = e.touches[0].clientY - sy; uuenda(); } }, { passive: false });
+        modal.addEventListener('touchend', () => { drag = false; });
 
         document.querySelectorAll('.kat-btn').forEach(btn => {
             btn.addEventListener('click', () => {
