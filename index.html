@@ -166,8 +166,8 @@
                     kaart.className = 'kuulutus';
                     kaart.innerHTML = `
                         <div class="pildid-vasak">
-                            <img src="pildid/${ese.pilt1}" alt="Pilt 1" onclick="window.open(this.src)">
-                            <img src="pildid/${ese.pilt2}" alt="Pilt 2" onclick="window.open(this.src)">
+                            <img src="${ese.pilt1.startsWith('http') ? ese.pilt1 : 'pildid/' + ese.pilt1}" alt="Pilt 1" onclick="window.open(this.src)">
+                            <img src="${ese.pilt2.startsWith('http') ? ese.pilt2 : 'pildid/' + ese.pilt2}" alt="Pilt 2" onclick="window.open(this.src)">
                         </div>
                         <div class="kirjeldus-parem">
                             <div>
