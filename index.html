@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Müügikuulutused</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f4f6;
+            color: #222;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .kuulutus {
+            display: flex;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .pildid-vasak {
+            width: 55%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 12px;
+            background: #fafafa;
+        }
+        .pildid-vasak img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .kirjeldus-parem {
+            width: 45%;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .kirjeldus-parem p {
+            font-size: 16px;
+            line-height: 1.6;
+            white-space: pre-line;
+            margin: 0 0 16px 0;
+        }
+        .kuupaev {
+            font-size: 12px;
+            color: #888;
+        }
+        /* Mobiilivaade: pildid üleval, tekst all */
+        @media (max-width: 700px) {
+            .kuulutus { flex-direction: column; }
+            .pildid-vasak, .kirjeldus-parem { width: 100%; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Müügil olevad esemed</h1>
+        </header>
+        <div id="kuulutuste-nimekiri">Laen kuulutusi...</div>
+    </div>
+
+    <script>
+        async function laeKuulutused() {
+            const konteiner = document.getElementById('kuulutuste-nimekiri');
+            try {
+                // Lisame ajatempli (?t=...), et brauser laeks alati kõige värskema seisu
+                const vastus = await fetch('kuulutused.json?t=' + Date.now());
+                const andmed = await vastus.json();
+
+                if (!andmed || andmed.length === 0) {
+                    konteiner.innerHTML = '<p style="text-align:center;">Hetkel aktiivseid kuulutusi pole.</p>';
+                    return;
+                }
+
+                konteiner.innerHTML = '';
+                // Näitame uusimaid kuulutusi kõige ees
+                andmed.slice().reverse().forEach(ese => {
+                    const kaart = document.createElement('div');
+                    kaart.className = 'kuulutus';
+                    kaart.innerHTML = `
+                        <div class="pildid-vasak">
+                            <img src="pildid/${ese.pilt1}" alt="Pilt 1" onclick="window.open(this.src)">
+                            <img src="pildid/${ese.pilt2}" alt="Pilt 2" onclick="window.open(this.src)">
+                        </div>
+                        <div class="kirjeldus-parem">
+                            <p>${ese.kirjeldus}</p>
+                            <span class="kuupaev">${ese.kuupaev || ''}</span>
+                        </div>
+                    `;
+                    konteiner.appendChild(kaart);
+                });
+            } catch (viga) {
+                konteiner.innerHTML = '<p style="text-align:center;">Kuulutuste laadimine ebaõnnestus.</p>';
+            }
+        }
+        laeKuulutused();
+    </script>
+</body>
+</html>
