@@ -140,8 +140,8 @@
                 const esimeneRida = puhasKirjeldus.split('\n')[0].substring(0, 60);
                 const smsTekst = encodeURIComponent(`Tere! Tunnen huvi kuulutuse vastu: ${esimeneRida}`);
 
-                const onPilt1 = ese.pilt1 && ese.pilt1.trim() !== '';
-                const onPilt2 = ese.pilt2 && ese.pilt2.trim() !== '';
+                const onPilt1 = ese.pilt1 && /\.(jpg|jpeg|png|webp|gif)$/i.test(ese.pilt1.trim());
+                const onPilt2 = ese.pilt2 && /\.(jpg|jpeg|png|webp|gif)$/i.test(ese.pilt2.trim());
                 const pilt1Url = onPilt1 ? (ese.pilt1.startsWith('http') ? ese.pilt1 : 'pildid/' + ese.pilt1) : '';
                 const pilt2Url = onPilt2 ? (ese.pilt2.startsWith('http') ? ese.pilt2 : 'pildid/' + ese.pilt2) : '';
 
@@ -153,9 +153,8 @@
                 kaart.className = 'kuulutus' + (onMuudud ? ' muudud' : '');
                 kaart.innerHTML = `
                     <div class="pildid-vasak">
-                        const onPilt1 = ese.pilt1 && /\.(jpg|jpeg|png|webp|gif)$/i.test(ese.pilt1.trim());
-                        const onPilt2 = ese.pilt2 && /\.(jpg|jpeg|png|webp|gif)$/i.test(ese.pilt2.trim());
-
+                        ${onPilt1 ? `<img src="${pilt1Url}" alt="Pilt 1" onclick="avaModal('${pilt1Url}')">` : ''}
+                        ${onPilt2 ? `<img src="${pilt2Url}" alt="Pilt 2" onclick="avaModal('${pilt2Url}')">` : ''}
                     </div>
                     <div class="kirjeldus-parem">
                         <div>
