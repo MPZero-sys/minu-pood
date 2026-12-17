@@ -153,8 +153,9 @@
                 kaart.className = 'kuulutus' + (onMuudud ? ' muudud' : '');
                 kaart.innerHTML = `
                     <div class="pildid-vasak">
-                        ${onPilt1 ? `<img src="${pilt1Url}" alt="Pilt 1" onclick="avaModal('${pilt1Url}')">` : ''}
-                        ${onPilt2 ? `<img src="${pilt2Url}" alt="Pilt 2" onclick="avaModal('${pilt2Url}')">` : ''}
+                        const onPilt1 = ese.pilt1 && /\.(jpg|jpeg|png|webp|gif)$/i.test(ese.pilt1.trim());
+                        const onPilt2 = ese.pilt2 && /\.(jpg|jpeg|png|webp|gif)$/i.test(ese.pilt2.trim());
+
                     </div>
                     <div class="kirjeldus-parem">
                         <div>
