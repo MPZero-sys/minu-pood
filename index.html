@@ -63,7 +63,7 @@
   <img id="modal-pilt" src="" alt="Suurendatud pilt">
 </div>
 
-    <script>
+        <script>
         const canvas = document.getElementById('ripple-canvas');
         const ctx = canvas.getContext('2d');
         let ripples = [];
@@ -185,9 +185,11 @@
         function sulgeModal(e) { if (e.target === modal || e.target.id === 'modal-sulge') modal.classList.remove('avatud'); }
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('avatud'); });
         modal.addEventListener('wheel', (e) => { e.preventDefault(); scale = Math.min(Math.max(1, scale + (e.deltaY < 0 ? 0.25 : -0.25)), 5); if (scale === 1) { panX = 0; panY = 0; } uuenda(); }, { passive: false });
-        modalPilt.addEventListener('mousedown', (e) => { if (scale > 1) { drag = true; sx = e.clientX - panX; sy = e.clientY - panY; } });
-        window.addEventListener('mousemove', (e) => { if (drag) { panX = e.clientX - sx; panY = e.clientY - sy; uuenda(); } });
+        
+        modalPilt.addEventListener('mousedown', (e) => { if (scale > 1) { e.preventDefault(); drag = true; sx = e.clientX - panX; sy = e.clientY - panY; } });
+        window.addEventListener('mousemove', (e) => { if (drag) { e.preventDefault(); panX = e.clientX - sx; panY = e.clientY - sy; uuenda(); } });
         window.addEventListener('mouseup', () => { drag = false; });
+
         modal.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { pDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pScale = scale; } else if (e.touches.length === 1 && scale > 1) { drag = true; sx = e.touches[0].clientX - panX; sy = e.touches[0].clientY - panY; } }, { passive: false });
         modal.addEventListener('touchmove', (e) => { if (e.touches.length === 2) { e.preventDefault(); const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); scale = Math.min(Math.max(1, pScale * (d / pDist)), 5); if (scale === 1) { panX = 0; panY = 0; } uuenda(); } else if (e.touches.length === 1 && drag) { e.preventDefault(); panX = e.touches[0].clientX - sx; panY = e.touches[0].clientY - sy; uuenda(); } }, { passive: false });
         modal.addEventListener('touchend', () => { drag = false; });
