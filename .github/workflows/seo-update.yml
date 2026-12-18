@@ -91,6 +91,7 @@ jobs:
           fs.writeFileSync("kuulutused.json", JSON.stringify(data, null, 2));
           EOF
 
+
       - name: Salvesta muudatused
         run: |
           git config user.name "github-actions[bot]"
