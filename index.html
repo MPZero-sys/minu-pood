@@ -522,7 +522,7 @@ täisautomaatne espressomasin
   <img id="modal-pilt" src="" alt="Suurendatud pilt">
 </div>
 
-        <script>
+    <script>
         const canvas = document.getElementById('ripple-canvas');
         const ctx = canvas.getContext('2d');
         let ripples = [];
@@ -570,11 +570,22 @@ täisautomaatne espressomasin
             if (t.includes('#televiisorid') || t.includes('#tv')) return { kat: 'televiisorid', nimi: 'Televiisorid' };
             if (t.includes('#helitehnika') || t.includes('#heli')) return { kat: 'helitehnika', nimi: 'Helitehnika' };
             if (t.includes('#arvuti')) return { kat: 'arvuti', nimi: 'Arvuti komponendid' };
+            if (t.includes('#vanavara')) return { kat: 'vanavara', nimi: 'Vanavara' };
             return { kat: 'muu', nimi: 'Muu' };
         }
 
+        function leiaYoutubeId(tekst) {
+            const match = tekst.match(/(?:watch\?v=|shorts\/|embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
         function puhastaTekst(tekst) {
-            return tekst.replace(/#(televiisorid|tv|helitehnika|heli|arvuti|muu)/gi, '').trim();
+            const yt = 'you' + 'tube';
+            const regex = new RegExp('https?:\\/\\/\\S*(?:' + yt + '\\.com|youtu\\.be)\\S*', 'gi');
+            return tekst
+                .replace(/#(televiisorid|tv|helitehnika|heli|arvuti|vanavara|muu)/gi, '')
+                .replace(regex, '')
+                .trim();
         }
 
         function kuvaKuulutused() {
@@ -595,6 +606,7 @@ täisautomaatne espressomasin
             konteiner.innerHTML = '';
             filtreeritud.forEach(ese => {
                 const katInfo = tuvastaKategooria(ese.kirjeldus);
+                const videoId = leiaYoutubeId(ese.kirjeldus);
                 const puhasKirjeldus = puhastaTekst(ese.kirjeldus);
                 const esimeneRida = puhasKirjeldus.split('\n')[0].substring(0, 60);
                 const smsTekst = encodeURIComponent(`Tere! Tunnen huvi kuulutuse vastu: ${esimeneRida}`);
@@ -614,6 +626,7 @@ täisautomaatne espressomasin
                     <div class="pildid-vasak">
                         ${onPilt1 ? `<img src="${pilt1Url}" alt="Pilt 1" onclick="avaModal('${pilt1Url}')">` : ''}
                         ${onPilt2 ? `<img src="${pilt2Url}" alt="Pilt 2" onclick="avaModal('${pilt2Url}')">` : ''}
+                        ${videoId ? `<iframe src="https://www.youtube.com/embed/${videoId}" style="grid-column: 1 / -1; width: 100%; height: 230px; border: 0; border-radius: 8px;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>` : ''}
                     </div>
                     <div class="kirjeldus-parem">
                         <div>
