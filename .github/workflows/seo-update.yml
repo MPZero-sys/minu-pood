@@ -17,7 +17,7 @@ jobs:
 
       - name: Suusti kuulutused ja sitemap
         run: |
-          node -e '
+          node << 'EOF'
           const fs = require("fs");
           const data = JSON.parse(fs.readFileSync("kuulutused.json", "utf8"));
           let html = fs.readFileSync("index.html", "utf8");
@@ -49,8 +49,8 @@ jobs:
 
             return `<div class="kuulutus${onMuudud ? " muudud" : ""}">
               <div class="pildid-vasak">
-                ${onPilt1 ? `<img src="${pilt1Url}" alt="${esimeneRida}" onclick="avaModal(\x27${pilt1Url}\x27)">` : ""}
-                ${onPilt2 ? `<img src="${pilt2Url}" alt="${esimeneRida}" onclick="avaModal(\x27${pilt2Url}\x27)">` : ""}
+                ${onPilt1 ? `<img src="${pilt1Url}" alt="${esimeneRida}" onclick="avaModal('${pilt1Url}')">` : ""}
+                ${onPilt2 ? `<img src="${pilt2Url}" alt="${esimeneRida}" onclick="avaModal('${pilt2Url}')">` : ""}
               </div>
               <div class="kirjeldus-parem">
                 <div>
@@ -84,20 +84,11 @@ jobs:
           fs.writeFileSync("index.html", html);
 
           const tana = new Date().toISOString().split("T")[0];
-          const domeen = "mpzero-sys.github.io";
-          const kaust = "minu-pood";
-          const ns = "www.sitemaps.org/schemas/sitemap/0.9";
-          const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://${ns}">
-  <url>
-    <loc>https://${domeen}/${kaust}/</loc>
-    <lastmod>${tana}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>`;
-          fs.writeFileSync("sitemap.xml", sitemap.trim());
-          '
+          const url = "https://" + "mpzero-sys.github.io" + "/minu-pood/";
+          const ns = "http://" + "www.sitemaps.org/schemas/sitemap/0.9";
+          const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="' + ns + '">\n  <url>\n    <loc>' + url + '</loc>\n    <lastmod>' + tana + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>';
+          fs.writeFileSync("sitemap.xml", sitemap);
+          EOF
 
       - name: Salvesta muudatused
         run: |
