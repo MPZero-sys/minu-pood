@@ -88,12 +88,13 @@ jobs:
           const ns = "http://sitemaps.org";
           const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="' + ns + '">\n  <url>\n    <loc>' + url + '</loc>\n    <lastmod>' + tana + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>';
           fs.writeFileSync("sitemap.xml", sitemap);
+          fs.writeFileSync("kuulutused.json", JSON.stringify(data, null, 2));
           EOF
 
       - name: Salvesta muudatused
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@localhost"
-          git add index.html sitemap.xml
+          git add index.html sitemap.xml kuulutused.json
           git diff --staged --quiet || git commit -m "SEO: uuenda kuulutused ja sitemap.xml [skip ci]"
           git push
