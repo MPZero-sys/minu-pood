@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Süsti kuulutused index.html ja loo sitemap.xml
+      - name: Suusti kuulutused ja sitemap
         run: |
           node -e '
           const fs = require("fs");
