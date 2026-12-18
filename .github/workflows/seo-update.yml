@@ -1,0 +1,93 @@
+name: Uuenda SEO HTML
+
+on:
+  push:
+    paths:
+      - 'kuulutused.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Süsti kuulutused index.html sisse
+        run: |
+          node -e '
+          const fs = require("fs");
+          const data = JSON.parse(fs.readFileSync("kuulutused.json", "utf8"));
+          let html = fs.readFileSync("index.html", "utf8");
+
+          function tuvastaKategooria(tekst) {
+            const t = tekst.toLowerCase();
+            if (t.includes("#televiisorid") || t.includes("#tv")) return { kat: "televiisorid", nimi: "Televiisorid" };
+            if (t.includes("#helitehnika") || t.includes("#heli")) return { kat: "helitehnika", nimi: "Helitehnika" };
+            if (t.includes("#arvuti")) return { kat: "arvuti", nimi: "Arvuti komponendid" };
+            return { kat: "muu", nimi: "Muu" };
+          }
+
+          function puhastaTekst(tekst) {
+            return tekst.replace(/#(televiisorid|tv|helitehnika|heli|arvuti|muu)/gi, "").trim();
+          }
+
+          const kaardid = data.slice().reverse().filter(e => e && e.kirjeldus).map(ese => {
+            const katInfo = tuvastaKategooria(ese.kirjeldus);
+            const puhas = puhastaTekst(ese.kirjeldus);
+            const esimeneRida = puhas.split("\n")[0].substring(0, 60);
+            const smsTekst = encodeURIComponent(`Tere! Tunnen huvi kuulutuse vastu: ${esimeneRida}`);
+            const onPilt1 = ese.pilt1 && /\.(jpg|jpeg|png|webp|gif)$/i.test(ese.pilt1.trim());
+            const onPilt2 = ese.pilt2 && /\.(jpg|jpeg|png|webp|gif)$/i.test(ese.pilt2.trim());
+            const pilt1Url = onPilt1 ? (ese.pilt1.startsWith("http") ? ese.pilt1 : "pildid/" + ese.pilt1) : "";
+            const pilt2Url = onPilt2 ? (ese.pilt2.startsWith("http") ? ese.pilt2 : "pildid/" + ese.pilt2) : "";
+            const onMuudud = ese.staatus && ese.staatus.toUpperCase().includes("MÜÜDUD");
+            const staatusTekst = ese.staatus ? ese.staatus : "Saadaval";
+            const staatusKlass = onMuudud ? "staatus-muudud" : "staatus-saadaval";
+
+            return `<div class="kuulutus${onMuudud ? " muudud" : ""}">
+              <div class="pildid-vasak">
+                ${onPilt1 ? `<img src="${pilt1Url}" alt="${esimeneRida}" onclick="avaModal(\x27${pilt1Url}\x27)">` : ""}
+                ${onPilt2 ? `<img src="${pilt2Url}" alt="${esimeneRida}" onclick="avaModal(\x27${pilt2Url}\x27)">` : ""}
+              </div>
+              <div class="kirjeldus-parem">
+                <div>
+                  <div class="ese-meta">
+                    <span>Kategooria: ${katInfo.nimi}</span>
+                    <span class="${staatusKlass}">${staatusTekst}</span>
+                  </div>
+                  <p class="kirjeldus-tekst">${puhas}</p>
+                </div>
+                <div>
+                  <div class="kuupaev">Lisatud: ${ese.kuupaev || "Hiljuti"}</div>
+                  <div class="tegevus-nupud">
+                    <a href="sms:+37251900383?body=${smsTekst}" class="nupp-link">💬 Saada SMS</a>
+                    <a href="mailto:pajur001@hot.ee" onclick="kopeeriEmail(this)" class="nupp-link">✉️ Saada e-mail (pajur001@hot.ee)</a>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join("\n");
+
+          const algus = "<!-- SEO-ALGUS -->";
+          const lopp = "<!-- SEO-LOPP -->";
+          const plokk = `${algus}\n${kaardid}\n${lopp}`;
+
+          if (html.includes(algus) && html.includes(lopp)) {
+            html = html.replace(new RegExp(`${algus}[\\s\\S]*?${lopp}`), plokk);
+          } else {
+            html = html.replace(`<div class="tyhi-teade">Laen kuulutusi...</div>`, plokk);
+          }
+
+          fs.writeFileSync("index.html", html);
+          '
+
+      - name: Salvesta muudatused
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "SEO: uuenda kuulutused HTML-is [skip ci]"
+          git push
