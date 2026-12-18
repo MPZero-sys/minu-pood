@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Süsti kuulutused index.html sisse
+      - name: Süsti kuulutused index.html ja loo sitemap.xml
         run: |
           node -e '
           const fs = require("fs");
@@ -82,12 +82,24 @@ jobs:
           }
 
           fs.writeFileSync("index.html", html);
+
+          const tana = new Date().toISOString().split("T")[0];
+          const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://sitemaps.org">
+            <url>
+              <loc>https://github.io</loc>
+              <lastmod>${tana}</lastmod>
+              <changefreq>daily</changefreq>
+              <priority>1.0</priority>
+            </url>
+          </urlset>`;
+          fs.writeFileSync("sitemap.xml", sitemap.trim());
           '
 
       - name: Salvesta muudatused
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
-          git add index.html
-          git diff --staged --quiet || git commit -m "SEO: uuenda kuulutused HTML-is [skip ci]"
+          git add index.html sitemap.xml
+          git diff --staged --quiet || git commit -m "SEO: uuenda kuulutused ja sitemap.xml [skip ci]"
           git push
