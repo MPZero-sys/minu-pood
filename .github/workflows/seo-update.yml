@@ -84,22 +84,25 @@ jobs:
           fs.writeFileSync("index.html", html);
 
           const tana = new Date().toISOString().split("T")[0];
+          const domeen = "mpzero-sys.github.io";
+          const kaust = "minu-pood";
+          const ns = "www.sitemaps.org/schemas/sitemap/0.9";
           const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-          <urlset xmlns="http://sitemaps.org">
-            <url>
-              <loc>https://github.io</loc>
-              <lastmod>${tana}</lastmod>
-              <changefreq>daily</changefreq>
-              <priority>1.0</priority>
-            </url>
-          </urlset>`;
+<urlset xmlns="http://${ns}">
+  <url>
+    <loc>https://${domeen}/${kaust}/</loc>
+    <lastmod>${tana}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>`;
           fs.writeFileSync("sitemap.xml", sitemap.trim());
           '
 
       - name: Salvesta muudatused
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "github-actions@localhost"
           git add index.html sitemap.xml
           git diff --staged --quiet || git commit -m "SEO: uuenda kuulutused ja sitemap.xml [skip ci]"
           git push
