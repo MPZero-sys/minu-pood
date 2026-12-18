@@ -84,8 +84,8 @@ jobs:
           fs.writeFileSync("index.html", html);
 
           const tana = new Date().toISOString().split("T")[0];
-          const url = "https://" + "mpzero-sys.github.io" + "/minu-pood/";
-          const ns = "http://" + "www.sitemaps.org/schemas/sitemap/0.9";
+          const url = "https://erakogu.eu";
+          const ns = "http://sitemaps.org";
           const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="' + ns + '">\n  <url>\n    <loc>' + url + '</loc>\n    <lastmod>' + tana + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>';
           fs.writeFileSync("sitemap.xml", sitemap);
           EOF
