@@ -653,7 +653,7 @@ täisautomaatne espressomasin
         const modal = document.getElementById('pilt-modal');
         const modalPilt = document.getElementById('modal-pilt');
         let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0, pDist = 0, pScale = 1;
-        function uuenda() { modalPilt.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`; }
+        function uuenda() { modalPilt.style.transform = scale === 1 ? 'none' : `translate(${panX}px, ${panY}px) scale(${scale})`; }
         function avaModal(url) { modalPilt.src = url; scale = 1; panX = 0; panY = 0; uuenda(); modal.classList.add('avatud'); }
         function sulgeModal(e) { if (e.target === modal || e.target.id === 'modal-sulge') modal.classList.remove('avatud'); }
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('avatud'); });
