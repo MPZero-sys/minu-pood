@@ -541,6 +541,7 @@ täisautomaatne espressomasin
             if (Date.now() - lastMove > 45) { addRipple(e.clientX, e.clientY); lastMove = Date.now(); }
         });
         window.addEventListener('touchmove', (e) => {
+            if (document.getElementById('pilt-modal').classList.contains('avatud')) return;
             if (e.touches[0]) addRipple(e.touches[0].clientX, e.touches[0].clientY);
         });
         window.addEventListener('click', (e) => addRipple(e.clientX, e.clientY));
