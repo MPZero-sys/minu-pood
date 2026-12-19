@@ -695,11 +695,50 @@ täisautomaatne espressomasin
 
         document.getElementById('otsing').addEventListener('input', kuvaKuulutused);
 
+        function lisaGoogleSchema(kuulutused) {
+            const tooted = kuulutused.map(k => {
+                const read = k.kirjeldus.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
+                const nimi = read[0] || 'Kasutatud kaup';
+                const hinnaRida = read.find(r => /\d+\s*Eur/i.test(r));
+                const hind = hinnaRida ? hinnaRida.replace(/[^\d.]/g, '') : '0';
+                const onMuudud = k.staatus && k.staatus.toUpperCase().includes('MÜÜDUD');
+
+                return {
+                    "@type": "Product",
+                    "name": nimi,
+                    "description": read.join(', '),
+                    "image": k.pilt1 ? "https://www.erakogu.eu/pildid/" + k.pilt1 : undefined,
+                    "offers": {
+                        "@type": "Offer",
+                        "priceCurrency": "EUR",
+                        "price": hind,
+                        "itemCondition": "https://schema.org/UsedCondition",
+                        "availability": onMuudud ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+                        "url": "https://www.erakogu.eu"
+                    }
+                };
+            });
+
+            const schemaKood = document.createElement('script');
+            schemaKood.type = 'application/ld+json';
+            schemaKood.text = JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                "name": "Erakogu müügikuulutused Raplamaal",
+                "itemListElement": tooted.map((toode, index) => ({
+                    "@type": "ListItem",
+                    "position": index + 1,
+                    "item": toode
+                }))
+            });
+            document.head.appendChild(schemaKood);
+        }
         async function laeAndmed() {
             try {
                 const vastus = await fetch('kuulutused.json?t=' + Date.now());
                 koikKuulutused = await vastus.json();
                 kuvaKuulutused();
+                lisaGoogleSchema(koikKuulutused);
             } catch (viga) {
                 document.getElementById('kuulutuste-nimekiri').innerHTML =
                     '<div class="tyhi-teade">Kuulutuste laadimine ebaõnnestus.</div>';
