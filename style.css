@@ -199,7 +199,19 @@ h1 {
     0% { transform: translateX(0); }
     100% { transform: translateX(-100%); }
 }
+html {
+    background-color: #0f1117;
+}
+
 #pilt-modal {
     background-color: #000000 !important;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+}
+
+#modal-pilt {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    will-change: transform;
 }
 
