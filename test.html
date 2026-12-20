@@ -551,46 +551,15 @@ täisautomaatne espressomasin
         <img id="modal-pilt" src="" alt="Suurendatud pilt">
     </div>
 
+        <div id="pilt-modal" onclick="sulgeModal(event)">
+        <button id="modal-sulge" onclick="sulgeModal(event)">×</button>
+        <img id="modal-pilt" src="" alt="Suurendatud pilt">
+    </div>
+
     <script>
-        const canvas = document.getElementById('ripple-canvas');
-        const ctx = canvas.getContext('2d');
-        let ripples = [];
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function addRipple(x, y) { ripples.push({ x, y, r: 2, alpha: 0.45 }); }
-
-        let lastMove = 0;
-        window.addEventListener('mousemove', (e) => {
-            if (Date.now() - lastMove > 45) { addRipple(e.clientX, e.clientY); lastMove = Date.now(); }
-        });
-        window.addEventListener('touchmove', (e) => {
-            if (document.getElementById('pilt-modal').classList.contains('avatud')) return;
-            if (e.touches[0]) addRipple(e.touches[0].clientX, e.touches[0].clientY);
-        });
-        window.addEventListener('click', (e) => addRipple(e.clientX, e.clientY));
-
-        function animateRipples() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = ripples.length - 1; i >= 0; i--) {
-                const rip = ripples[i];
-                rip.r += 1.8;
-                rip.alpha -= 0.008;
-                if (rip.alpha <= 0) { ripples.splice(i, 1); continue; }
-                ctx.beginPath();
-                ctx.arc(rip.x, rip.y, rip.r, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(229, 193, 88, ${rip.alpha})`;
-                ctx.lineWidth = 1.2;
-                ctx.stroke();
-            }
-            requestAnimationFrame(animateRipples);
-        }
-        animateRipples();
+        let koikKuulutused = [];
+        let aktiivneKategooria = 'koik';
+        
 
         let koikKuulutused = [];
         let aktiivneKategooria = 'koik';
