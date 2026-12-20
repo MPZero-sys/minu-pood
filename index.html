@@ -35,10 +35,22 @@
   gtag('js', new Date());
 
   gtag('config', 'G-YBQ698SFKQ');
-</script>  
+</script>
+  <style>
+        body { background: transparent !important; }
+        #tsparticles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+    </style>
 </head>
 <body>
-    <canvas id="ripple-canvas"></canvas>
+    <div id="tsparticles"></div>
+
 
     <div class="container">
         <header>
@@ -539,47 +551,13 @@ täisautomaatne espressomasin
         <img id="modal-pilt" src="" alt="Suurendatud pilt">
     </div>
 
+    <div id="pilt-modal" onclick="sulgeModal(event)">
+        <button id="modal-sulge" onclick="sulgeModal(event)">×</button>
+        <img id="modal-pilt" src="" alt="Suurendatud pilt">
+    </div>
+
     <script>
-        const canvas = document.getElementById('ripple-canvas');
-        const ctx = canvas.getContext('2d');
-        let ripples = [];
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function addRipple(x, y) { ripples.push({ x, y, r: 2, alpha: 0.45 }); }
-
-        let lastMove = 0;
-        window.addEventListener('mousemove', (e) => {
-            if (Date.now() - lastMove > 45) { addRipple(e.clientX, e.clientY); lastMove = Date.now(); }
-        });
-        window.addEventListener('touchmove', (e) => {
-            if (document.getElementById('pilt-modal').classList.contains('avatud')) return;
-            if (e.touches[0]) addRipple(e.touches[0].clientX, e.touches[0].clientY);
-        });
-        window.addEventListener('click', (e) => addRipple(e.clientX, e.clientY));
-
-        function animateRipples() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = ripples.length - 1; i >= 0; i--) {
-                const rip = ripples[i];
-                rip.r += 1.8;
-                rip.alpha -= 0.008;
-                if (rip.alpha <= 0) { ripples.splice(i, 1); continue; }
-                ctx.beginPath();
-                ctx.arc(rip.x, rip.y, rip.r, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(229, 193, 88, ${rip.alpha})`;
-                ctx.lineWidth = 1.2;
-                ctx.stroke();
-            }
-            requestAnimationFrame(animateRipples);
-        }
-        animateRipples();
-
+    
         let koikKuulutused = [];
         let aktiivneKategooria = 'koik';
 
@@ -752,6 +730,47 @@ täisautomaatne espressomasin
         }
         laeAndmed();
     </script>
+
+    <script>
+        const s = document.createElement('script');
+        s.src = 'https://' + 'cdn.jsdelivr.net/npm/@tsparticles/slim@3/tsparticles.slim.bundle.min.js';
+        s.onload = async () => {
+            await loadSlim(tsParticles);
+            await tsParticles.load({
+                id: "tsparticles",
+                options: {
+                    "background": { "color": "#0d0d0d" },
+                    "fpsLimit": 60,
+                    "particles": {
+                        "number": { "value": 60, "density": { "enable": false } },
+                        "color": { "value": "#4da6ff" },
+                        "shape": { "type": "circle" },
+                        "opacity": { "value": 0.5 },
+                        "size": { "value": { "min": 2, "max": 4 } },
+                        "links": {
+                            "enable": true,
+                            "distance": 180,
+                            "color": "#8899aa",
+                            "opacity": 0.35,
+                            "width": 1
+                        },
+                        "move": {
+                            "enable": true,
+                            "speed": 1.5,
+                            "outModes": { "default": "bounce" }
+                        }
+                    },
+                    "interactivity": {
+                        "events": { "onHover": { "enable": true, "mode": "grab" } },
+                        "modes": { "grab": { "distance": 200, "links": { "opacity": 0.7 } } }
+                    },
+                    "responsive": [
+                        { "maxWidth": 768, "options": { "particles": { "number": { "value": 30 } } } }
+                    ]
+                }
+            });
+        };
+        document.body.appendChild(s);
+    </script>
 </body>
 </html>
-
